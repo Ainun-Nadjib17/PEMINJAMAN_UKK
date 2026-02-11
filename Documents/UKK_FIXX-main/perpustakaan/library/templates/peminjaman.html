@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Pinjam Barang</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text: #f1f5f9;
+            --text-soft: #94a3b8;
+            --accent: #60a5fa;
+            --accent-dark: #3b82f6;
+            --warning: #f59e0b;
+            --border: #334155;
+        }
+
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: radial-gradient(circle at top, #1e293b, var(--bg));
+            color: var(--text);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--card);
+            border-radius: 1.25rem;
+            padding: 2rem;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            border: 1px solid var(--border);
+        }
+
+        h2.judul {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        p.subjudul {
+            text-align: center;
+            color: var(--text-soft);
+            font-size: 0.95rem;
+            margin-bottom: 2rem;
+        }
+
+        .info-buku {
+            background: rgba(30,41,59,0.6);
+            border-radius: 1rem;
+            padding: 1.25rem;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border);
+        }
+
+        .info-buku strong {
+            color: var(--accent);
+            font-size: 1.25rem;
+        }
+
+        .detail {
+            font-size: 0.95rem;
+            color: var(--text-soft);
+            margin-bottom: 0.5rem;
+        }
+
+        .detail strong {
+            color: var(--text);
+        }
+
+        .layout-2col {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (min-width: 768px) {
+            .layout-2col {
+                grid-template-columns: 1fr 1.4fr;
+            }
+        }
+
+        .left-info {
+            background: rgba(245,158,11,0.08);
+            border-left: 4px solid var(--warning);
+            padding: 1.5rem;
+            border-radius: 1rem;
+            font-size: 0.9rem;
+            color: #fed7aa;
+            line-height: 1.6;
+        }
+
+        .left-info h4 {
+            color: #fbbf24;
+            margin-bottom: 0.75rem;
+            font-size: 1.1rem;
+        }
+
+        .form-row {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-row label {
+            display: block;
+            font-size: 0.95rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: var(--text);
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border-radius: 0.75rem;
+            border: 1px solid var(--border);
+            background: rgba(30,41,59,0.6);
+            color: var(--text);
+            font-size: 0.95rem;
+            transition: all 0.2s;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(96,165,250,0.2);
+        }
+
+        .btn-row {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        @media (min-width: 640px) {
+            .btn-row {
+                flex-direction: row;
+            }
+        }
+
+        button {
+            padding: 0.9rem;
+            border: none;
+            border-radius: 0.75rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s;
+        }
+
+        button.primary {
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            color: white;
+        }
+
+        button.primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(96,165,250,0.3);
+        }
+
+        button.secondary {
+            background: #475569;
+            color: white;
+        }
+
+        button.secondary:hover {
+            background: #64748b;
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+            color: var(--text-soft);
+        }
+
+        .checkbox-row input {
+            margin-top: 0.25rem;
+            accent-color: var(--accent);
+            width: 1.25rem;
+            height: 1.25rem;
+        }
+
+        .checkbox-row label {
+            cursor: pointer;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+
+        <h2 class="judul">Pinjam Barang</h2>
+        <p class="subjudul">Pastikan data yang diisi benar & sesuai</p>
+
+        <div class="info-buku">
+            <strong>{{ barang.nama_barang }}</strong><br>
+            Kategori: {{ barang.kategori.nama }}
+        </div>
+
+        <div class="detail"><strong>Nama Barang:</strong> {{ barang.nama_barang }}</div>
+        <div class="detail"><strong>Tanggal Peminjaman:</strong> {{ tanggal_pinjam }}</div>
+        <div class="detail"><strong>Tanggal Pengembalian:</strong> {{ tanggal_kembali }}</div>
+
+        <form method="post" onsubmit="return confirmPinjam()">
+            {% csrf_token %}
+
+            <div class="layout-2col">
+
+                <!-- KIRI: KETERANGAN -->
+                <div class="left-info">
+                    <h4>⚠️ Keterangan Peminjaman</h4>
+                    Barang <strong>wajib dikembalikan tepat waktu</strong>.<br>
+                    Jika tempat pengembalian <strong>tutup</strong>, dikembalikan
+                    <strong>keesokan hari</strong>.<br><br>
+                    <strong>Nomor kelas & jurusan harus asli</strong>
+                    untuk keperluan konfirmasi oleh petugas.
+                </div>
+
+                <!-- KANAN: FORM -->
+                <div>
+
+                    <div class="form-row">
+                        <label>Kelas</label>
+                        <input type="text" name="kelas" required placeholder="Contoh: XII RPL 1">
+                    </div>
+
+                    <div class="form-row">
+                        <label>Jurusan</label>
+                        <input type="text" name="jurusan" required placeholder="Contoh: Rekayasa Perangkat Lunak">
+                    </div>
+
+                    <div class="btn-row">
+                        <button type="submit" class="primary">
+                            Ajukan Peminjaman
+                        </button>
+                    </div>
+
+                    <div class="checkbox-row">
+                        <input type="checkbox" id="agreeCheck" required>
+                        <label for="agreeCheck">
+                            Saya menyatakan bahwa data yang saya isi <strong>benar & dapat dipertanggungjawabkan</strong>,
+                            serta <strong>bersedia mengembalikan barang tepat waktu</strong>.
+                        </label>
+                    </div>
+
+                </div>
+
+            </div>
+        </form>
+
+    </div>
+
+    <script>
+        function confirmPinjam() {
+            return confirm("Yakin ingin mengajukan peminjaman barang ini?\n\nPermintaan akan diverifikasi oleh petugas. Anda bisa melihat statusnya di menu 'Status Peminjaman'.");
+        }
+    </script>
+
+</body>
+</html>

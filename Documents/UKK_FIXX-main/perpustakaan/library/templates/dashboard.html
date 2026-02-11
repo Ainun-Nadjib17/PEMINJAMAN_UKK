@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard Inventaris Skensa</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bgDark:    '#090e1a',
+            surface:   'rgba(15, 23, 42, 0.62)',
+            surface2:  'rgba(30, 41, 59, 0.55)',
+            textMain:  '#f1f5f9',
+            textSoft:  'rgba(241, 245, 249, 0.82)',
+            accent:    '#22d3ee',
+            accentDark:'#0e7490',
+            borderSub: 'rgba(71, 85, 105, 0.28)',
+            glow:      'rgba(34, 211, 238, 0.15)',
+          },
+          fontFamily: { 
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Poppins', 'sans-serif'],
+          },
+          boxShadow: {
+            'glass':   '0 10px 40px rgba(0, 0, 0, 0.30), inset 0 1px 1px rgba(255,255,255,0.07)',
+            'glass-hover': '0 20px 60px rgba(34, 211, 238, 0.20), inset 0 1px 1px rgba(255,255,255,0.09)',
+          },
+          backdropBlur: { md: '12px', lg: '16px' },
+          transitionProperty: { 'height': 'height', 'spacing': 'margin, padding' },
+        }
+      }
+    }
+  </script>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes scaleIn   { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: scale(1); } }
+
+    body {
+      background: linear-gradient(145deg, #090e1a 0%, #0f172a 100%);
+      color: #f1f5f9;
+      font-family: 'Inter', system-ui, sans-serif;
+      line-height: 1.6;
+    }
+
+    .panel {
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(71, 85, 105, 0.28);
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.30), inset 0 1px 1px rgba(255,255,255,0.07);
+    }
+
+    .card {
+      background: rgba(30, 41, 59, 0.55);
+      border: 1px solid rgba(71, 85, 105, 0.25);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255,255,255,0.06);
+      transition: all 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .card:hover {
+      transform: translateY(-12px);
+      box-shadow: 0 24px 60px rgba(34, 211, 238, 0.20), inset 0 1px 1px rgba(255,255,255,0.09);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #22d3ee 0%, #06b6d4 100%);
+      box-shadow: 0 8px 24px rgba(34, 211, 238, 0.28);
+      transition: all 0.35s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 14px 40px rgba(34, 211, 238, 0.38);
+    }
+
+    .status-success {
+      background: rgba(34, 197, 94, 0.20);
+      color: #bbf7d0;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+
+    .status-danger {
+      background: rgba(239, 68, 68, 0.20);
+      color: #fecaca;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .shine {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at var(--x,50%) var(--y,50%), rgba(34,211,238,0.16) 5%, transparent 70%);
+      opacity: 0;
+      transition: opacity 0.6s ease;
+      mix-blend-mode: screen;
+    }
+
+    .card:hover .shine { opacity: 0.85; }
+
+    input:focus {
+      outline: none;
+      box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.20);
+      border-color: rgba(34, 211, 238, 0.45);
+    }
+
+    /* Improve readability on cards */
+    .card h3 { font-family: 'Poppins', sans-serif; }
+  </style>
+</head>
+
+<body class="min-h-screen antialiased">
+
+  <!-- Welcome Loader -->
+  <div id="welcomeLoader" class="fixed inset-0 z-[9999] flex flex-col items-center justify-center panel animate-scaleIn">
+    <div class="w-20 h-20 rounded-full border-4 border-accent/25 border-t-accent animate-spin mb-6"></div>
+    <h2 class="text-3xl font-semibold tracking-tight">Selamat Datang</h2>
+    <p class="text-base text-textSoft mt-3 opacity-90">Sistem Inventaris Skensa</p>
+  </div>
+
+  <!-- Redirect Loader -->
+  <div id="redirectLoader" class="fixed inset-0 z-[9999] hidden items-center justify-center bg-black/75">
+    <div class="panel rounded-3xl px-14 py-12 text-center animate-scaleIn max-w-sm w-11/12">
+      <div class="w-16 h-16 mx-auto rounded-full border-4 border-accent/25 border-t-accent animate-spin mb-6"></div>
+      <p class="text-xl font-medium">Sedang mengalihkan...</p>
+      <p class="text-sm text-textSoft mt-3 opacity-80">Mohon tunggu sebentar</p>
+    </div>
+  </div>
+
+  <div class="pt-10 pb-20 px-4 sm:px-6 lg:px-10 max-w-7xl mx-auto">
+
+    <!-- Welcome Banner -->
+    <section class="mb-16 animate-fadeInUp">
+      <div class="panel rounded-3xl p-8 lg:p-10">
+        <h2 class="text-3xl lg:text-4xl font-semibold text-accent tracking-tight">👋 Halo, Selamat Datang!</h2>
+        <p class="mt-4 text-lg text-textSoft max-w-3xl">
+          Kelola inventaris dan peminjaman barang dengan cepat, aman, dan nyaman — kapan pun, di mana pun.
+        </p>
+      </div>
+    </section>
+
+    <!-- Header -->
+    <header class="panel rounded-3xl px-6 py-7 lg:py-8 mb-16 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 lg:gap-8">
+
+      <div class="space-y-1">
+        <h1 class="text-3xl lg:text-4xl font-bold tracking-tight text-accent">Peminjaman Barang</h1>
+        <p class="text-base text-textSoft font-medium">Manajemen Inventaris Skensa</p>
+      </div>
+
+      <div class="w-full lg:w-96 order-last lg:order-none">
+        <div class="relative">
+          <input id="searchInput" type="text" placeholder="Cari nama barang atau kategori..." 
+            class="w-full panel rounded-2xl px-6 py-4 text-base placeholder:text-textSoft/65 focus:outline-none transition-all duration-300">
+          <span class="absolute right-5 top-1/2 -translate-y-1/2 text-xl opacity-70 pointer-events-none">🔍</span>
+        </div>
+      </div>
+
+      <div class="relative self-end lg:self-auto">
+        <button id="burger" class="w-14 h-14 rounded-2xl panel flex items-center justify-center hover:bg-white/10 transition duration-300">
+          <div class="space-y-2">
+            <span class="block w-7 h-0.5 bg-white rounded-full"></span>
+            <span class="block w-7 h-0.5 bg-white rounded-full"></span>
+            <span class="block w-7 h-0.5 bg-white rounded-full"></span>
+          </div>
+        </button>
+
+        <div id="menuDropdown"
+          class="absolute right-0 mt-4 w-72 panel rounded-2xl shadow-glass opacity-0 scale-95 pointer-events-none origin-top-right transition-all duration-300 ease-out">
+          <a href="{% url 'library:daftar_barang' %}" onclick="redirect(event,this.href)"
+             class="block px-6 py-4 text-base hover:bg-white/10 transition duration-200">Daftar Barang</a>
+          <a href="{% url 'library:pengembalian_buku' %}" onclick="redirect(event,this.href)"
+             class="block px-6 py-4 text-base hover:bg-white/10 transition duration-200">Pengembalian</a>
+          <a href="{% url 'library:status_peminjaman' %}" onclick="redirect(event,this.href)"
+             class="block px-6 py-4 text-base hover:bg-white/10 transition duration-200">Status Peminjaman</a>
+          <div class="border-t border-borderSub my-3 mx-4"></div>
+          <a href="{% url 'library:login' %}" onclick="redirect(event,this.href)"
+             class="block px-6 py-4 text-base text-rose-400 hover:bg-rose-500/15 transition duration-200 font-medium">Logout</a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Inventory Grid -->
+    <section id="barangGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 lg:gap-8">
+      {% for buku in barang_list %}
+      <div data-name="{{ buku.nama_barang|lower }}" class="barang-card rounded-3xl overflow-hidden group">
+
+        <div class="card rounded-3xl h-full flex flex-col relative overflow-hidden">
+
+          {% if buku.gambar %}
+          <img src="{{ buku.gambar.url }}" class="h-56 w-full object-cover">
+          {% else %}
+          <img src="https://images.unsplash.com/photo-1524995997946-a1c2e315a42f" class="h-56 w-full object-cover">
+          {% endif %}
+
+          <div class="p-6 lg:p-7 flex-1 flex flex-col justify-between relative z-10">
+            <div class="space-y-2">
+              <h3 class="text-xl font-semibold tracking-tight line-clamp-2">{{ buku.nama_barang }}</h3>
+              <p class="text-sm text-textSoft opacity-90">{{ buku.kategori.nama }}</p>
+            </div>
+
+            <div class="mt-5">
+              <span class="inline-block px-6 py-2 rounded-full text-sm font-medium
+                {% if buku.stok == 0 %}status-danger{% else %}status-success{% endif %}">
+                {% if buku.stok == 0 %}Stok Habis{% else %}Stok: {{ buku.stok }}{% endif %}
+              </span>
+            </div>
+
+            <div class="flex flex-wrap justify-center sm:justify-start gap-4 mt-8">
+              <button onclick="openModal('{{ buku.id }}','{{ buku.nama_barang }}')"
+                class="btn-primary px-8 py-3 rounded-2xl text-base font-semibold shadow-soft">Pinjam</button>
+
+              <a href="{% url 'library:ulasan' buku.id %}"
+                class="px-8 py-3 rounded-2xl text-base font-semibold bg-white/10 hover:bg-white/20 transition duration-300">Lihat Ulasan</a>
+            </div>
+
+            <div class="shine"></div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </section>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden flex flex-col items-center justify-center mt-24 lg:mt-32 text-center animate-fadeInUp">
+      <div class="text-8xl sm:text-9xl mb-6 opacity-50">🔍📦</div>
+      <h3 class="text-3xl font-semibold">Tidak menemukan barang</h3>
+      <p class="text-lg text-textSoft mt-4 max-w-lg">Coba cari dengan kata kunci lain atau periksa ejaan nama barang</p>
+    </div>
+
+  </div>
+
+  <!-- Modal -->
+  <div id="modal" class="fixed inset-0 bg-black/80 hidden items-center justify-center z-[9999] px-4">
+    <div class="panel rounded-3xl w-full max-w-lg p-10 animate-scaleIn shadow-glass">
+      <h3 class="text-2xl lg:text-3xl font-semibold mb-6" id="modalTitle"></h3>
+      <p class="text-lg text-textSoft mb-10">Konfirmasi peminjaman barang ini sekarang?</p>
+      <div class="flex flex-col sm:flex-row justify-end gap-4 sm:gap-6">
+        <button onclick="closeModal()" class="px-10 py-4 rounded-2xl bg-white/10 text-lg hover:bg-white/20 transition duration-300 order-2 sm:order-1">Batal</button>
+        <a id="confirmPinjam" class="btn-primary px-10 py-4 rounded-2xl text-lg font-semibold order-1 sm:order-2">Ya, Pinjam Sekarang</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript (tetap sama, hanya tambah perspective di 3D effect agar lebih natural) -->
+  <script>
+  window.addEventListener('load', () => {
+    const loader = document.getElementById('welcomeLoader');
+    setTimeout(() => {
+      loader.classList.add('opacity-0', 'transition-opacity', 'duration-1000');
+      setTimeout(() => loader.remove(), 1100);
+    }, 1800);
+  });
+
+  const burger = document.getElementById('burger');
+  const menu   = document.getElementById('menuDropdown');
+  burger.onclick = () => {
+    menu.classList.toggle('opacity-0');
+    menu.classList.toggle('pointer-events-none');
+    menu.classList.toggle('scale-95');
+  };
+
+  function redirect(e, url) {
+    e.preventDefault();
+    const l = document.getElementById('redirectLoader');
+    l.classList.remove('hidden');
+    l.classList.add('flex');
+    setTimeout(() => window.location.href = url, 900);
+  }
+
+  const searchInput = document.getElementById('searchInput');
+  const cards = document.querySelectorAll('.barang-card');
+  const empty = document.getElementById('emptyState');
+  let timeout;
+  searchInput.addEventListener('input', () => {
+    clearTimeout(timeout);
+    timeout = setTimeout(() => {
+      const val = searchInput.value.toLowerCase().trim();
+      let visible = 0;
+      cards.forEach(card => {
+        if (card.dataset.name.includes(val)) {
+          card.classList.remove('hidden');
+          visible++;
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+      empty.classList.toggle('hidden', visible !== 0);
+    }, 280);
+  });
+
+  function openModal(id, name) {
+    document.getElementById('modal').classList.remove('hidden');
+    document.getElementById('modal').classList.add('flex');
+    document.getElementById('modalTitle').innerText = name;
+    document.getElementById('confirmPinjam').href = `/pinjam/${id}/`;
+  }
+
+  function closeModal() {
+    document.getElementById('modal').classList.add('hidden');
+    document.getElementById('modal').classList.remove('flex');
+  }
+
+  // 3D card effect (ditingkatkan dengan perspective)
+  const cardWrappers = document.querySelectorAll('.barang-card');
+  cardWrappers.forEach(wrapper => {
+    const card = wrapper.querySelector('.card');
+    const shine = wrapper.querySelector('.shine');
+
+    wrapper.addEventListener('mousemove', (e) => {
+      const rect = wrapper.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+
+      const rotateY = ((x / rect.width) - 0.5) * 12;
+      const rotateX = ((y / rect.height) - 0.5) * -12;
+
+      card.style.transform = `perspective(1200px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateZ(28px)`;
+
+      shine.style.setProperty('--x', `${x}px`);
+      shine.style.setProperty('--y', `${y}px`);
+    });
+
+    wrapper.addEventListener('mouseleave', () => {
+      card.style.transform = 'perspective(1200px) rotateX(0deg) rotateY(0deg) translateZ(0px)';
+    });
+  });
+  </script>
+
+</body>
+</html>

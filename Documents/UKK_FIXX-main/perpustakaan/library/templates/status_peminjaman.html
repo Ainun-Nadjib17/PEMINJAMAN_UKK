@@ -1,0 +1,347 @@
+<!-- === WRAPPER UTAMA + CONTROLS === -->
+<div class="peminjaman-wrapper">
+  <div class="controls">
+    <!-- Search Bar Modern -->
+    <div class="search-container">
+      <input 
+        type="text" 
+        id="searchInput" 
+        placeholder="Cari nama barang atau peminjam..." 
+        class="search-input"
+      >
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"/>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+    </div>
+
+    <!-- Filter Buttons -->
+    <div class="filter-group">
+      <button class="filter-btn active" data-filter="all">Semua</button>
+      <button class="filter-btn" data-filter="menunggu">Menunggu</button>
+      <button class="filter-btn" data-filter="disetujui">Disetujui</button>
+      <button class="filter-btn" data-filter="ditolak">Ditolak</button>
+    </div>
+  </div>
+
+  <!-- Container Cards -->
+  <div class="peminjaman-container" id="peminjamanList">
+    {% for p in peminjaman %}
+    <div class="card peminjaman-item" 
+         data-status="{{ p.status_petugas|default:'menunggu' }}"
+         data-search="{{ p.barang.nama_barang|lower }} {{ p.user.username|lower }}">
+      <div class="card-content">
+        <div class="item-row">
+          <span class="label">Barang</span>
+          <span class="value">{{ p.barang.nama_barang }}</span>
+        </div>
+        <div class="item-row">
+          <span class="label">Peminjam</span>
+          <span class="value">{{ p.user.username }}</span>
+        </div>
+        <div class="item-row status-row">
+          <span class="label">Status</span>
+          {% if p.status_petugas == 'disetujui' %}
+            <span class="status disetujui">Disetujui</span>
+          {% elif p.status_petugas == 'ditolak' %}
+            <span class="status ditolak">Ditolak</span>
+          {% else %}
+            <span class="status menunggu">Menunggu Konfirmasi</span>
+          {% endif %}
+        </div>
+      </div>
+      <div class="status-indicator"></div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Pesan tidak ada hasil -->
+  <div id="noResults" class="no-results hidden">
+    <p>Tidak ada peminjaman yang sesuai dengan pencarianmu...</p>
+    <small>Coba ubah kata kunci atau filter status</small>
+  </div>
+</div>
+
+<!-- === CSS Gabungan & Dipercantik === -->
+<style>
+  .peminjaman-wrapper {
+    max-width: 1480px;
+    margin: 0 auto;
+    padding: 1.5rem 1rem;
+  }
+
+  .controls {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    margin-bottom: 2rem;
+  }
+
+  @media (min-width: 768px) {
+    .controls {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+    }
+  }
+
+  .search-container {
+    position: relative;
+    width: 100%;
+    max-width: 480px;
+  }
+
+  .search-input {
+    width: 100%;
+    padding: 0.95rem 1.1rem 0.95rem 3rem;
+    border: none;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+    font-size: 1.02rem;
+    transition: all 0.3s ease;
+  }
+
+  .search-input:focus {
+    outline: none;
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2);
+    background: white;
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 1.1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 22px;
+    height: 22px;
+    color: #6b7280;
+    transition: color 0.3s ease;
+  }
+
+  .search-input:focus + .search-icon {
+    color: #3b82f6;
+  }
+
+  .filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .filter-btn {
+    padding: 0.65rem 1.4rem;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.96rem;
+    background: #f1f5f9;
+    color: #475569;
+    border: none;
+    cursor: pointer;
+    transition: all 0.28s ease;
+  }
+
+  .filter-btn:hover {
+    background: #e2e8f0;
+  }
+
+  .filter-btn.active {
+    background: #3b82f6;
+    color: white;
+    box-shadow: 0 4px 12px rgba(59,130,246,0.25);
+  }
+
+  .peminjaman-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 1.8rem;
+  }
+
+  .peminjaman-item {
+    background: white;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.07);
+    border: 1px solid #e5e7eb;
+    transition: all 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+    position: relative;
+  }
+
+  .peminjaman-item:hover {
+    transform: translateY(-10px) scale(1.018);
+    box-shadow: 0 20px 48px rgba(0,0,0,0.14);
+  }
+
+  .card-content {
+    padding: 1.6rem 1.9rem;
+  }
+
+  .item-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 1.1rem 0;
+    font-size: 1.06rem;
+    color: #374151;
+  }
+
+  .label {
+    font-weight: 600;
+    color: #1e293b;
+    min-width: 110px;
+  }
+
+  .value {
+    font-weight: 500;
+    color: #0f172a;
+    text-align: right;
+    flex: 1;
+  }
+
+  .status-row {
+    margin-top: 1.3rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid #f1f5f9;
+  }
+
+  .status {
+    padding: 0.45rem 1.15rem;
+    border-radius: 999px;
+    font-size: 0.96rem;
+    font-weight: 600;
+    transition: all 0.25s ease;
+  }
+
+  .status.menunggu { background: #fefce8; color: #854d0e; border: 1px solid #facc15; }
+  .status.disetujui { background: #ecfdf5; color: #065f46; border: 1px solid #34d399; }
+  .status.ditolak   { background: #fef2f2; color: #991b1b; border: 1px solid #f87171; }
+
+  .status:hover {
+    transform: scale(1.07);
+  }
+
+  .status-indicator {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 6px;
+    transition: all 0.4s ease;
+  }
+
+  [data-status="disetujui"] .status-indicator { background: linear-gradient(to bottom, #10b981, #059669); }
+  [data-status="ditolak"]   .status-indicator { background: linear-gradient(to bottom, #ef4444, #dc2626); }
+  [data-status="menunggu"]  .status-indicator { background: linear-gradient(to bottom, #f59e0b, #d97706); }
+
+  /* Ripple Effect */
+  .ripple {
+    position: absolute;
+    background: rgba(59, 130, 246, 0.16);
+    border-radius: 50%;
+    transform: scale(0);
+    animation: ripple 0.65s linear;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  @keyframes ripple {
+    to { transform: scale(4.5); opacity: 0; }
+  }
+
+  .no-results {
+    text-align: center;
+    padding: 4rem 1rem;
+    color: #64748b;
+    font-size: 1.15rem;
+  }
+
+  .no-results small {
+    display: block;
+    margin-top: 0.5rem;
+    color: #94a3b8;
+  }
+
+  .hidden { display: none !important; }
+
+  @media (max-width: 640px) {
+    .peminjaman-container { grid-template-columns: 1fr; gap: 1.4rem; }
+    .item-row { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+    .value { text-align: left; }
+  }
+</style>
+
+<!-- === JavaScript Gabungan: Search + Filter + Ripple + Hover === -->
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const searchInput   = document.getElementById('searchInput');
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    const container     = document.getElementById('peminjamanList');
+    const noResults     = document.getElementById('noResults');
+    const cards         = Array.from(document.querySelectorAll('.peminjaman-item'));
+
+    function updateDisplay() {
+      const query = searchInput.value.toLowerCase().trim();
+      const activeFilter = document.querySelector('.filter-btn.active')?.dataset.filter || 'all';
+
+      let visible = 0;
+
+      cards.forEach(card => {
+        const text  = card.dataset.search || '';
+        const stat  = card.dataset.status || 'menunggu';
+
+        const matchText   = text.includes(query);
+        const matchFilter = (activeFilter === 'all' || stat === activeFilter);
+
+        if (matchText && matchFilter) {
+          card.style.display = '';
+          visible++;
+        } else {
+          card.style.display = 'none';
+        }
+      });
+
+      noResults.classList.toggle('hidden', visible > 0);
+    }
+
+    // Search & Filter events
+    searchInput.addEventListener('input', updateDisplay);
+    filterButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        updateDisplay();
+      });
+    });
+
+    // Hover & Ripple per card
+    cards.forEach(card => {
+      card.addEventListener('mouseenter', () => {
+        card.style.transform = 'translateY(-10px) scale(1.018)';
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = 'translateY(0) scale(1)';
+      });
+
+      card.addEventListener('click', e => {
+        const rect = card.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height) * 1.2;
+        const x = e.clientX - rect.left - size / 2;
+        const y = e.clientY - rect.top - size / 2;
+
+        const ripple = document.createElement('span');
+        ripple.classList.add('ripple');
+        ripple.style.width = ripple.style.height = `${size}px`;
+        ripple.style.left = `${x}px`;
+        ripple.style.top  = `${y}px`;
+
+        card.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 700);
+      });
+    }); 
+
+    // Pastikan "Semua" aktif saat halaman pertama kali dibuka
+document.querySelector('[data-filter="all"]').classList.add('active');
+
+    // Init
+    updateDisplay();
+  });
+</script>

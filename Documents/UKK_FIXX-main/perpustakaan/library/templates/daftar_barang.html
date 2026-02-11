@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Daftar Barang</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            baseStart: '#4c1d95',
+            baseEnd:   '#be185d',
+            panel:     'rgba(255, 255, 255, 0.16)',
+            soft:      'rgba(255, 255, 255, 0.10)',
+            borderSoft:'rgba(255, 255, 255, 0.28)',
+            textMain:  '#f8fafc',
+            textSoft:  'rgba(240, 240, 255, 0.90)',
+            accent:    '#22d3ee',      // neon cyan
+            accentSoft:'#a78bfa',
+            accentDark:'#06b6d4',
+            success:   '#a3e635',
+            danger:    '#f472b6',
+            glow:      'rgba(34, 211, 238, 0.50)',
+          },
+          fontFamily: { poppins: ['Poppins', 'sans-serif'] },
+          boxShadow: {
+            'glass':   '0 8px 32px rgba(31, 38, 135, 0.30)',
+            'card':    '0 15px 40px rgba(139, 92, 246, 0.20)',
+            'card-hover':'0 35px 80px rgba(34, 211, 238, 0.40)',
+            'glow':    '0 0 60px rgba(34, 211, 238, 0.35)',
+          },
+          backdropBlur: { 'xl': '20px' }
+        }
+      }
+    }
+  </script>
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    @keyframes gradientFlow {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes scaleIn {
+      from { opacity: 0; transform: scale(0.92) translateY(16px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    body {
+      background: linear-gradient(135deg, #4c1d95, #be185d, #7c3aed, #22d3ee);
+      background-size: 300% 300%;
+      animation: gradientFlow 18s ease infinite;
+    }
+
+    .glass {
+      background: rgba(255,255,255,0.14);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.25);
+      box-shadow: 0 8px 32px rgba(31,38,135,0.30);
+    }
+
+    .card-3d-wrapper {
+      perspective: 1100px;
+    }
+
+    .buku-card {
+      transform-style: preserve-3d;
+      transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.4s ease;
+    }
+
+    .card-inner {
+      transform-style: preserve-3d;
+      transition: transform 0.25s ease-out;
+      background: linear-gradient(145deg, rgba(139,92,246,0.12), rgba(34,211,238,0.12));
+    }
+
+    .shine {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at var(--mouse-x,50%) var(--mouse-y,50%), rgba(255,255,255,0.28) 0%, transparent 60%);
+      mix-blend-mode: screen;
+      opacity: 0;
+      transition: opacity 0.5s;
+    }
+
+    .buku-card:hover .shine { opacity: 1; }
+
+    .btn-gradient {
+      background: linear-gradient(90deg, #22d3ee, #a78bfa, #f472b6);
+      background-size: 200% 200%;
+      animation: btnFlow 7s ease infinite;
+    }
+
+    @keyframes btnFlow {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .skeleton-card {
+      background: linear-gradient(145deg, rgba(139,92,246,0.08), rgba(34,211,238,0.08));
+    }
+  </style>
+</head>
+
+<body class="font-poppins min-h-screen text-textMain p-6 md:p-8 antialiased">
+
+<!-- ===== HEADER ===== -->
+<div class="flex flex-col md:flex-row md:items-center md:justify-between gap-5 mb-12 glass rounded-3xl px-7 py-6 shadow-glass border border-borderSoft">
+
+  <h2 class="text-2xl md:text-3xl font-bold tracking-tight text-white drop-shadow-md">Daftar Barang</h2>
+
+  <div class="flex flex-col sm:flex-row gap-4 items-center">
+    <!-- SEARCH -->
+    <div class="relative w-full sm:w-72">
+      <input id="searchInput"
+             type="text"
+             placeholder="Cari nama barang..."
+             class="w-full glass rounded-2xl px-5 py-3 text-base placeholder:text-textSoft/70 focus:outline-none focus:ring-4 focus:ring-accent/40 transition text-white border border-borderSoft/50">
+      <span class="absolute right-4 top-1/2 -translate-y-1/2 text-xl drop-shadow">🔍</span>
+    </div>
+
+    <a href="/dashboard"
+       class="px-6 py-3 rounded-2xl bg-white/15 font-semibold text-sm text-white border border-white/30 hover:bg-white/25 hover:-translate-y-0.5 transition backdrop-blur-sm">
+      ← Kembali ke Dashboard
+    </a>
+  </div>
+</div>
+
+<!-- ===== LOADING SKELETON ===== -->
+<div id="loading" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+  {% for i in "123456" %}
+  <div class="skeleton-card p-5 rounded-3xl border border-borderSoft/40 animate-pulse shadow-card">
+    <div class="h-40 bg-white/10 rounded-2xl mb-5"></div>
+    <div class="h-5 bg-white/15 rounded mb-3 w-4/5"></div>
+    <div class="h-4 bg-white/10 rounded w-3/5 mb-4"></div>
+    <div class="h-4 bg-white/10 rounded w-2/5"></div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- ===== GRID ===== -->
+<div id="bukuContainer" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+
+{% for b in barang %}
+<div data-name="{{ b.nama_barang|lower }}" class="buku-card card-3d-wrapper rounded-3xl overflow-hidden">
+
+  <div class="card-inner glass border border-borderSoft shadow-card rounded-3xl p-5 flex flex-col h-full relative">
+
+    <!-- IMAGE -->
+    <div class="w-full h-48 rounded-2xl bg-white/10 overflow-hidden mb-5 relative group-hover:ring-2 group-hover:ring-accent/40 transition">
+      {% if b.gambar %}
+      <img src="{{ b.gambar.url }}"
+           alt="{{ b.nama_barang }}"
+           loading="lazy"
+           class="w-full h-full object-cover opacity-0 transition-opacity duration-700">
+      {% else %}
+      <img src="https://images.unsplash.com/photo-1524995997946-a1c2e315a42f"
+           loading="lazy"
+           class="w-full h-full object-cover opacity-0 transition-opacity duration-700">
+      {% endif %}
+    </div>
+
+    <!-- CONTENT -->
+    <div class="flex flex-col flex-1 text-center">
+      <h4 class="nama-buku text-lg font-semibold text-white drop-shadow-md group-hover:text-accent transition">
+        {{ b.nama_barang }}
+      </h4>
+
+      <p class="text-sm text-textSoft mt-2">
+        {{ b.kategori.nama }}
+      </p>
+
+      <p class="text-base font-semibold mt-4
+                 {% if b.stok == 0 %}text-danger{% else %}text-success{% endif %}">
+        Stok: {{ b.stok }}
+      </p>
+
+      <!-- ACTION -->
+      <div class="mt-auto flex gap-4 pt-6">
+        <a href="{% url 'library:pinjam' b.id %}"
+           class="flex-1 text-center text-sm font-semibold py-3 rounded-xl btn-gradient text-white shadow-md hover:shadow-xl transition transform hover:scale-105">
+          Pinjam Sekarang
+        </a>
+
+        <a href="{% url 'library:ulasan' b.id %}"
+           class="flex-1 text-center text-sm font-semibold py-3 rounded-xl bg-white/15 text-white border border-white/30 hover:bg-white/25 transition">
+          Lihat Ulasan
+        </a>
+      </div>
+    </div>
+
+    <div class="shine absolute inset-0 pointer-events-none"></div>
+  </div>
+</div>
+{% empty %}
+<div class="col-span-full text-center py-20">
+  <div class="text-7xl mb-6 opacity-80">📚🔍</div>
+  <h3 class="text-2xl font-bold text-white">Tidak ada barang ditemukan</h3>
+  <p class="text-lg text-textSoft mt-3">Coba kata kunci lain atau kembali ke dashboard</p>
+</div>
+{% endfor %}
+
+</div>
+
+<!-- ===== SCRIPT ===== -->
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+  // IMAGE FADE-IN
+  document.querySelectorAll('img').forEach(img => {
+    if (img.complete) img.classList.remove('opacity-0');
+    else img.addEventListener('load', () => img.classList.remove('opacity-0'));
+  });
+
+  // LOADING → SHOW CONTENT
+  setTimeout(() => {
+    document.getElementById('loading').classList.add('hidden');
+    document.getElementById('bukuContainer').classList.remove('hidden');
+  }, 1000);
+
+  // SEARCH
+  const searchInput = document.getElementById('searchInput');
+  const cards = document.querySelectorAll('.buku-card');
+
+  searchInput.addEventListener('input', () => {
+    const value = searchInput.value.toLowerCase().trim();
+    cards.forEach(card => {
+      const nama = card.querySelector('.nama-buku').innerText.toLowerCase();
+      card.style.display = nama.includes(value) ? 'block' : 'none';
+    });
+  });
+
+  // 3D TILT EFFECT
+  const cardWrappers = document.querySelectorAll('.card-3d-wrapper');
+  cardWrappers.forEach(wrapper => {
+    const card = wrapper.querySelector('.card-inner');
+    const shine = wrapper.querySelector('.shine');
+
+    wrapper.addEventListener('mousemove', (e) => {
+      const rect = wrapper.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+
+      const rotateY = ((x / rect.width) - 0.5) * 25;
+      const rotateX = ((y / rect.height) - 0.5) * -25;
+
+      card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateZ(25px)`;
+
+      shine.style.setProperty('--mouse-x', `${x}px`);
+      shine.style.setProperty('--mouse-y', `${y}px`);
+    });
+
+    wrapper.addEventListener('mouseleave', () => {
+      card.style.transform = 'rotateX(0deg) rotateY(0deg) translateZ(0px)';
+    });
+  });
+});
+</script>
+
+</body>
+</html>

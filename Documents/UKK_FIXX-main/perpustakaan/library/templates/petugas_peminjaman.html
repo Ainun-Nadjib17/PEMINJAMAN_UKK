@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Petugas - Verifikasi Peminjaman</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            baseStart: '#4c1d95',
+            baseEnd:   '#be185d',
+            panel:     'rgba(255, 255, 255, 0.16)',
+            soft:      'rgba(255, 255, 255, 0.10)',
+            borderSoft:'rgba(255, 255, 255, 0.28)',
+            textMain:  '#f8fafc',
+            textSoft:  'rgba(240, 240, 255, 0.90)',
+            accent:    '#22d3ee',
+            accentSoft:'#a78bfa',
+            success:   '#a3e635',
+            warning:   '#fbbf24',
+            danger:    '#f472b6',
+            glow:      'rgba(34, 211, 238, 0.50)',
+          },
+          fontFamily: { poppins: ['Poppins', 'sans-serif'] },
+          boxShadow: {
+            'glass':   '0 8px 32px rgba(31, 38, 135, 0.35)',
+            'card':    '0 15px 40px rgba(139, 92, 246, 0.20)',
+            'card-hover':'0 35px 80px rgba(34, 211, 238, 0.40)',
+            'glow':    '0 0 60px rgba(34, 211, 238, 0.35)',
+          },
+          backdropBlur: { 'xl': '20px' }
+        }
+      }
+    }
+  </script>
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    @keyframes gradientFlow {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes shimmer {
+      0%   { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    body {
+      background: linear-gradient(135deg, #4c1d95, #be185d, #7c3aed, #22d3ee);
+      background-size: 300% 300%;
+      animation: gradientFlow 20s ease infinite;
+    }
+
+    .glass {
+      background: rgba(255,255,255,0.14);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.25);
+      box-shadow: 0 8px 32px rgba(31,38,135,0.35);
+    }
+
+    .card-3d-wrapper {
+      perspective: 1100px;
+    }
+
+    .peminjaman-item {
+      transform-style: preserve-3d;
+      transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.4s ease;
+    }
+
+    .card-inner {
+      transform-style: preserve-3d;
+      transition: transform 0.25s ease-out;
+      background: linear-gradient(145deg, rgba(139,92,246,0.12), rgba(34,211,238,0.12));
+    }
+
+    .shine {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at var(--mouse-x,50%) var(--mouse-y,50%), rgba(255,255,255,0.28) 0%, transparent 60%);
+      mix-blend-mode: screen;
+      opacity: 0;
+      transition: opacity 0.5s;
+    }
+
+    .peminjaman-item:hover .shine { opacity: 1; }
+
+    .skeleton {
+      background: linear-gradient(90deg, rgba(255,255,255,0.08) 25%, rgba(255,255,255,0.15) 37%, rgba(255,255,255,0.08) 63%);
+      background-size: 400% 100%;
+      animation: shimmer 1.6s ease infinite;
+    }
+
+    .status-menunggu { background: rgba(251,191,36,0.20); color: #fbbf24; border-color: rgba(251,191,36,0.40); }
+    .status-disetujui { background: rgba(163,230,53,0.20); color: #a3e635; border-color: rgba(163,230,53,0.40); }
+    .status-ditolak   { background: rgba(244,114,182,0.20); color: #f472b6; border-color: rgba(244,114,182,0.40); }
+
+    @media print {
+      body { background: white !important; animation: none !important; }
+      .glass, .shine, .card-3d-wrapper { background: white !important; box-shadow: none !important; border: 1px solid #ddd !important; backdrop-filter: none !important; }
+      #searchInput, button, form, #cetakBtn { display: none !important; }
+      .peminjaman-item { box-shadow: none !important; border: 1px solid #ddd !important; break-inside: avoid; page-break-inside: avoid; }
+      .status-badge { border: 1px solid #000 !important; color: #000 !important; background: #f0f0f0 !important; }
+    }
+  </style>
+</head>
+
+<body class="font-poppins min-h-screen text-textMain p-6 md:p-8 antialiased">
+
+  <h2 class="text-3xl md:text-4xl font-bold text-center text-white drop-shadow-lg mb-10 tracking-tight">
+    📋 Verifikasi Peminjaman Barang
+  </h2>
+
+  <!-- COUNTER -->
+  <div class="max-w-5xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-5 mb-10">
+    <div class="glass rounded-2xl p-6 text-center shadow-glass">
+      <p class="text-sm text-textSoft">Total Peminjaman</p>
+      <p id="totalCount" class="text-4xl font-bold text-white mt-2">0</p>
+    </div>
+    <div class="glass rounded-2xl p-6 text-center shadow-glass">
+      <p class="text-sm text-textSoft">Menunggu</p>
+      <p id="menungguCount" class="text-4xl font-bold text-warning mt-2">0</p>
+    </div>
+    <div class="glass rounded-2xl p-6 text-center shadow-glass">
+      <p class="text-sm text-textSoft">Disetujui</p>
+      <p id="setujuCount" class="text-4xl font-bold text-success mt-2">0</p>
+    </div>
+    <div class="glass rounded-2xl p-6 text-center shadow-glass">
+      <p class="text-sm text-textSoft">Ditolak</p>
+      <p id="tolakCount" class="text-4xl font-bold text-danger mt-2">0</p>
+    </div>
+  </div>
+
+  <!-- SEARCH & CETAK -->
+  <div class="max-w-5xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-5 mb-8">
+    <div class="w-full sm:w-96 relative">
+      <input id="searchInput"
+             type="text"
+             placeholder="Cari nama / barang / kelas / WA..."
+             onkeyup="searchData()"
+             class="w-full glass rounded-2xl px-6 py-4 text-base placeholder:text-textSoft/70 focus:outline-none focus:ring-4 focus:ring-accent/40 transition text-white border border-borderSoft/50">
+      <span class="absolute right-5 top-1/2 -translate-y-1/2 text-2xl drop-shadow">🔍</span>
+    </div>
+
+    <button id="cetakBtn" onclick="cetakLaporan()"
+            class="px-8 py-4 rounded-2xl bg-white/15 text-white font-semibold border border-white/30 hover:bg-white/25 transition backdrop-blur-sm flex items-center gap-2 shadow-md hover:shadow-lg">
+      🖨 Cetak Laporan
+    </button>
+  </div>
+
+  <!-- LIST -->
+  <div id="listPeminjaman" class="max-w-5xl mx-auto space-y-6">
+
+    <div id="loading" class="space-y-6">
+      <div class="skeleton h-44 rounded-3xl"></div>
+      <div class="skeleton h-44 rounded-3xl"></div>
+      <div class="skeleton h-44 rounded-3xl"></div>
+    </div>
+
+    {% for p in peminjaman %}
+    <div class="peminjaman-item card-3d-wrapper rounded-3xl overflow-hidden"
+         data-id="{{ p.id }}"
+         data-nama="{{ p.user.username|lower }}"
+         data-barang="{{ p.barang.nama_barang|lower }}"
+         data-kelas="{{ p.kelas|lower }}">
+
+      <div class="card-inner glass border border-borderSoft shadow-card rounded-3xl p-6 relative">
+
+        <div class="shine absolute inset-0 pointer-events-none"></div>
+
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
+          <h3 class="font-bold text-xl text-white drop-shadow-md">{{ p.user.username }}</h3>
+          <span class="status-badge status-menunggu text-xs font-semibold px-4 py-1.5 rounded-full border">
+            Menunggu Konfirmasi
+          </span>
+        </div>
+
+        <div class="text-base text-textSoft space-y-2">
+          <p>📦 <b class="text-white">Barang:</b> {{ p.barang.nama_barang }}</p>
+          <p>🏫 <b class="text-white">Kelas:</b> {{ p.kelas }}</p>
+          <p>📱 <b class="text-white">WA:</b> {{ p.nomor_wa }}</p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-4 mt-6">
+          <form method="post"
+                action="{% url 'library:konfirmasi_petugas' p.id %}"
+                onsubmit="return handleAksi(this, 'disetujui', this.closest('.peminjaman-item'))"
+                class="flex-1">
+            {% csrf_token %}
+            <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-success to-lime-400 text-white font-semibold shadow-md hover:shadow-xl transition transform hover:scale-[1.02]">
+              ✅ Konfirmasi
+            </button>
+          </form>
+
+          <form method="post"
+                action="{% url 'library:tolak_petugas' p.id %}"
+                onsubmit="return handleAksi(this, 'ditolak', this.closest('.peminjaman-item'))"
+                class="flex-1">
+            {% csrf_token %}
+            <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-danger to-pink-500 text-white font-semibold shadow-md hover:shadow-xl transition transform hover:scale-[1.02]">
+              ❌ Tolak
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <script>
+    window.onload = () => {
+      document.getElementById("loading")?.remove();
+      document.querySelectorAll(".peminjaman-item").forEach(el => el.classList.remove("hidden"));
+      updateCounter();
+    };
+
+    function updateCounter() {
+      let disetujui = 0, ditolak = 0, menunggu = 0;
+
+      document.querySelectorAll('.peminjaman-item').forEach(card => {
+        const id = card.dataset.id;
+        const status = localStorage.getItem("peminjaman_" + id);
+
+        if (status === "disetujui") disetujui++;
+        else if (status === "ditolak") ditolak++;
+        else menunggu++;
+      });
+
+      const total = disetujui + ditolak + menunggu;
+
+      document.getElementById("totalCount").innerText = total;
+      document.getElementById("menungguCount").innerText = menunggu;
+      document.getElementById("setujuCount").innerText = disetujui;
+      document.getElementById("tolakCount").innerText = ditolak;
+    }
+
+    function handleAksi(form, status, card) {
+      const id = card.dataset.id;
+
+      localStorage.setItem("peminjaman_" + id, status);
+
+      // Update UI instan
+      card.querySelectorAll("button").forEach(btn => {
+        btn.disabled = true;
+        btn.classList.add("opacity-60", "cursor-not-allowed");
+      });
+
+      card.querySelector(".status-badge").classList.remove("status-menunggu");
+      card.querySelector(".status-badge").classList.add(status === "disetujui" ? "status-disetujui" : "status-ditolak");
+      card.querySelector(".status-badge").innerText = status === "disetujui" ? "Disetujui" : "Ditolak";
+
+      updateCounter();
+
+      setTimeout(() => form.submit(), 400);
+      return false;
+    }
+
+    function searchData() {
+      const value = document.getElementById("searchInput").value.toLowerCase().trim();
+      document.querySelectorAll(".peminjaman-item").forEach(card => {
+        const nama   = card.dataset.nama   || "";
+        const barang = card.dataset.barang || "";
+        const kelas  = card.dataset.kelas  || "";
+        const match = nama.includes(value) || barang.includes(value) || kelas.includes(value);
+        card.style.display = match ? "block" : "none";
+      });
+      updateCounter(); // update counter setelah filter
+    }
+
+    function cetakLaporan() {
+      const judul = document.createElement("h1");
+      judul.innerText = "LAPORAN VERIFIKASI PEMINJAMAN BARANG";
+      judul.style.textAlign = "center";
+      judul.style.margin = "20px 0";
+      judul.style.fontSize = "24px";
+      judul.style.fontWeight = "bold";
+      document.body.prepend(judul);
+
+      window.print();
+
+      setTimeout(() => judul.remove(), 500);
+    }
+
+    // 3D Tilt & Shine
+    document.querySelectorAll('.card-3d-wrapper').forEach(wrapper => {
+      const card = wrapper.querySelector('.card-inner');
+      const shine = wrapper.querySelector('.shine');
+
+      wrapper.addEventListener('mousemove', (e) => {
+        const rect = wrapper.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        const rotateY = ((x / rect.width) - 0.5) * 20;
+        const rotateX = ((y / rect.height) - 0.5) * -20;
+
+        card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateZ(20px)`;
+
+        shine.style.setProperty('--mouse-x', `${x}px`);
+        shine.style.setProperty('--mouse-y', `${y}px`);
+      });
+
+      wrapper.addEventListener('mouseleave', () => {
+        card.style.transform = 'rotateX(0deg) rotateY(0deg) translateZ(0px)';
+      });
+    });
+  </script>
+
+</body>
+</html>
